@@ -11,3 +11,22 @@ server/manifest.go
 
 # VS Code
 .vscode
+
+# Node
+node_modules/
+webapp/node_modules/
+
+# Build
+webapp/dist/
+server/dist/
+
+# Go
+*.exe
+*.test
+*.out
+
+# OS
+.DS_Store
+
+# Logs
+npm-debug.log*

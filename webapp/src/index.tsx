@@ -1,17 +1,51 @@
-// Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
-// See LICENSE.txt for license information.
-
 import manifest from 'manifest';
 import type {Store} from 'redux';
-
 import type {GlobalState} from '@mattermost/types/store';
-
 import type {PluginRegistry} from 'types/mattermost-webapp';
 
+import {Client4} from 'mattermost-redux/client';
+
 export default class Plugin {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-empty-function
-    public async initialize(registry: PluginRegistry, store: Store<GlobalState>) {
-        // @see https://developers.mattermost.com/extend/plugins/webapp/reference/
+    public initialize(registry: PluginRegistry, store: Store<GlobalState>) {
+        console.log('📍 Plugin de localização carregado');
+
+        // BOTÃO NO TOPO DO CANAL
+        registry.registerChannelHeaderButtonAction(
+            '📍',
+            () => {
+                const state = store.getState();
+                const channelId = state.entities.channels.currentChannelId;
+
+                if (!channelId) {
+                    return;
+                }
+
+                if (!navigator.geolocation) {
+                    alert('Geolocalização não suportada.');
+                    return;
+                }
+
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+			Client4.createPost({
+			    channel_id: channelId,
+			    message: `📍 Localização compartilhada
+			Latitude: ${pos.coords.latitude}
+			Longitude: ${pos.coords.longitude}
+			https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`,
+			    props: {
+			        lat: pos.coords.latitude,
+			        lng: pos.coords.longitude,
+			    },
+			});
+                    },
+                    () => {
+                        alert('Permissão de localização negada.');
+                    },
+                );
+            },
+            'Compartilhar localização',
+        );
     }
 }
 
